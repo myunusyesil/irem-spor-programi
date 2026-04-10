@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Haftalık Spor Programı</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #F7F4EF;
+    --surface: #FFFFFF;
+    --surface2: #F0EDE6;
+    --text: #1A1714;
+    --text2: #6B6560;
+    --text3: #9E9890;
+    --accent: #C8563A;
+    --accent2: #4A7C6F;
+    --accent3: #7B5EA7;
+    --border: rgba(26,23,20,0.1);
+    --border2: rgba(26,23,20,0.06);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* HEADER */
+  .header {
+    margin-bottom: 48px;
+    position: relative;
+  }
+
+  .header::after {
+    content: '';
+    display: block;
+    width: 48px;
+    height: 3px;
+    background: var(--accent);
+    margin-top: 20px;
+  }
+
+  .header-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .meta-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent2);
+    flex-shrink: 0;
+  }
+
+  /* WEEK OVERVIEW */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 16px;
+  }
+
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 52px;
+  }
+
+  .day-pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .day-pill:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .day-pill.active { background: var(--text); color: white; border-color: var(--text); }
+  .day-pill.rest-day { background: var(--surface2); border-style: dashed; }
+
+  .dp-name {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+
+  .day-pill.active .dp-name { color: rgba(255,255,255,0.6); }
+
+  .dp-focus {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .day-pill.active .dp-focus { color: white; }
+  .day-pill.rest-day .dp-focus { color: var(--text3); }
+
+  .dp-tag {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+
+  .tag-legs { background: #F5E8F0; color: #7B3F6E; }
+  .tag-upper { background: #E3EFF6; color: #2E6685; }
+  .tag-full { background: #FEF0E6; color: #9B5B22; }
+  .tag-cardio { background: #E4F0EC; color: #2E6B57; }
+  .tag-rest { background: var(--surface2); color: var(--text3); }
+  .day-pill.active .dp-tag { background: rgba(255,255,255,0.15); color: rgba(255,255,255,0.9); }
+
+  /* TRAINING DETAIL */
+  .detail-section {
+    display: none;
+    animation: fadeUp 0.25s ease;
+  }
+  .detail-section.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .day-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+
+  .day-header-left {}
+
+  .day-number {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .day-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--text);
+  }
+
+  .day-desc {
+    font-size: 13px;
+    color: var(--text2);
+    margin-top: 4px;
+    max-width: 420px;
+  }
+
+  .day-stats {
+    display: flex;
+    gap: 16px;
+    flex-shrink: 0;
+  }
+
+  .stat-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 16px;
+    text-align: center;
+    min-width: 72px;
+  }
+
+  .stat-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+  }
+
+  .stat-lbl {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text3);
+  }
+
+  /* WARMUP / COOLDOWN */
+  .info-bar {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 8px 8px 0;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 14px;
+  }
+
+  /* EXERCISES */
+  .exercise-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+
+  .ex-row {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    transition: border-color 0.15s;
+  }
+
+  .ex-row:hover { border-color: var(--border); }
+
+  .ex-num {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    color: var(--border);
+    flex-shrink: 0;
+    width: 28px;
+  }
+
+  .ex-info { flex: 1; }
+
+  .ex-name {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 2px;
+  }
+
+  .ex-note {
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  .ex-sets {
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .ex-sets-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .ex-sets-lbl {
+    font-size: 10px;
+    color: var(--text3);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* TIPS */
+  .tips-section { margin-top: 52px; }
+
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .tip-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 14px;
+    padding: 20px 18px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .tip-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .tip-card:nth-child(1)::before { background: var(--accent); }
+  .tip-card:nth-child(2)::before { background: var(--accent2); }
+  .tip-card:nth-child(3)::before { background: var(--accent3); }
+  .tip-card:nth-child(4)::before { background: #D4A054; }
+  .tip-card:nth-child(5)::before { background: var(--accent); }
+  .tip-card:nth-child(6)::before { background: var(--accent2); }
+
+  .tip-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tip-text {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+  }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text3);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 680px) {
+    .week-grid { grid-template-columns: repeat(4, 1fr); }
+    .tips-grid { grid-template-columns: 1fr 1fr; }
+    .header-title { font-size: 30px; }
+    .day-stats { display: none; }
+  }
+
+  @media (max-width: 480px) {
+    .week-grid { grid-template-columns: repeat(2, 1fr); }
+    .tips-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="header">
+    <p class="header-eyebrow">Kişisel Antrenman Programı</p>
+    <h1 class="header-title">4 Günlük Body<br><em>Recomp Programı</em></h1>
+    <div class="header-meta">
+      <div class="meta-item"><span class="meta-dot"></span>36 yaş · Kadın</div>
+      <div class="meta-item"><span class="meta-dot"></span>56 kg · 1.65 cm · %25.1 yağ</div>
+      <div class="meta-item"><span class="meta-dot"></span>Hedef: 52 kg · Bacak inceltme</div>
+      <div class="meta-item"><span class="meta-dot"></span>Gym · 60 dk/seans</div>
+    </div>
+  </header>
+
+  <p class="section-label">Haftalık Program — Güne tıklayın</p>
+  <div class="week-grid">
+    <div class="day-pill active" onclick="showDay('d1', this)">
+      <div class="dp-name">Pzt</div>
+      <div class="dp-focus">Bacak & Kalça</div>
+      <div class="dp-tag tag-legs">Alt vücut</div>
+    </div>
+    <div class="day-pill" onclick="showDay('d2', this)">
+      <div class="dp-name">Sal</div>
+      <div class="dp-focus">Üst Vücut</div>
+      <div class="dp-tag tag-upper">Üst vücut</div>
+    </div>
+    <div class="day-pill rest-day">
+      <div class="dp-name">Çar</div>
+      <div class="dp-focus">Dinlenme</div>
+      <div class="dp-tag tag-rest">Aktif dinlenme</div>
+    </div>
+    <div class="day-pill" onclick="showDay('d4', this)">
+      <div class="dp-name">Per</div>
+      <div class="dp-focus">Bacak & Hamstring</div>
+      <div class="dp-tag tag-legs">Alt vücut</div>
+    </div>
+    <div class="day-pill rest-day">
+      <div class="dp-name">Cum</div>
+      <div class="dp-focus">Dinlenme</div>
+      <div class="dp-tag tag-rest">Tam dinlenme</div>
+    </div>
+    <div class="day-pill" onclick="showDay('d6', this)">
+      <div class="dp-name">Cmt</div>
+      <div class="dp-focus">Full Body</div>
+      <div class="dp-tag tag-full">Tam vücut</div>
+    </div>
+    <div class="day-pill" onclick="showDay('d7', this)">
+      <div class="dp-name">Paz</div>
+      <div class="dp-focus">Core & Cardio</div>
+      <div class="dp-tag tag-cardio">Kardiyo</div>
+    </div>
+  </div>
+
+  <!-- GÜN 1 -->
+  <div id="d1" class="detail-section visible">
+    <div class="day-header">
+      <div class="day-header-left">
+        <div class="day-number">Gün 1 · Pazartesi</div>
+        <div class="day-title">Bacak & Kalça</div>
+        <div class="day-desc">Ön uyluk + kalça odaklı yoğun alt vücut seansı. Squat mekanizmasını ve hip thrust formunu önceliklendir.</div>
+      </div>
+      <div class="day-stats">
+        <div class="stat-box"><div class="stat-val">6</div><div class="stat-lbl">Hareket</div></div>
+        <div class="stat-box"><div class="stat-val">60</div><div class="stat-lbl">Dakika</div></div>
+      </div>
+    </div>
+    <div class="info-bar">🔥 Isınma: 8 dk eliptik veya yürüyüş bandı (orta hız) + bacak dinamik esneme</div>
+    <div class="exercise-list">
+      <div class="ex-row"><div class="ex-num">1</div><div class="ex-info"><div class="ex-name">Goblet Squat (dumbbell)</div><div class="ex-note">Diz yön kontrolüne dikkat, sırt dik, ağırlık göğüs hizasında</div></div><div class="ex-sets"><div class="ex-sets-val">4 × 12</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">2</div><div class="ex-info"><div class="ex-name">Leg Press</div><div class="ex-note">Orta-geniş ayak açısı, tam hareket açısı, diz kilitleme</div></div><div class="ex-sets"><div class="ex-sets-val">4 × 15</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">3</div><div class="ex-info"><div class="ex-name">Hip Thrust (barbell / smith)</div><div class="ex-note">Kalça sıkıştırma en üst noktada 1 sn tut, omuzlar bench'te sabit</div></div><div class="ex-sets"><div class="ex-sets-val">4 × 12</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">4</div><div class="ex-info"><div class="ex-name">Sumo Deadlift (hafif-orta ağırlık)</div><div class="ex-note">İç uyluk aktivasyonu için geniş duruş, bel düz</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 10</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">5</div><div class="ex-info"><div class="ex-name">Abductor Makinesi</div><div class="ex-note">Dış kalça kasları — yavaş ve kontrollü, negatif fazı hisset</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 15</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">6</div><div class="ex-info"><div class="ex-name">Standing Calf Raise</div><div class="ex-note">Bacak şekillendirme için finişör, topuk tam aşağı insin</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 20</div><div class="ex-sets-lbl">tekrar</div></div></div>
+    </div>
+    <div class="info-bar">❄️ Soğuma: 5 dk germe — quadriceps, hamstring, kalça açıcı hareketler</div>
+  </div>
+
+  <!-- GÜN 2 -->
+  <div id="d2" class="detail-section">
+    <div class="day-header">
+      <div class="day-header-left">
+        <div class="day-number">Gün 2 · Salı</div>
+        <div class="day-title">Üst Vücut</div>
+        <div class="day-desc">Göğüs, sırt, omuz ve kol şekillendirme. Orta ağırlıkla temiz form, kas-zihin bağlantısına odaklan.</div>
+      </div>
+      <div class="day-stats">
+        <div class="stat-box"><div class="stat-val">6</div><div class="stat-lbl">Hareket</div></div>
+        <div class="stat-box"><div class="stat-val">60</div><div class="stat-lbl">Dakika</div></div>
+      </div>
+    </div>
+    <div class="info-bar">🔥 Isınma: 5 dk yürüyüş + omuz dairesel hareketler, bant çekişleri</div>
+    <div class="exercise-list">
+      <div class="ex-row"><div class="ex-num">1</div><div class="ex-info"><div class="ex-name">Dumbbell Chest Press (düz bench)</div><div class="ex-note">Göğüs orta hattında birleştirme, dirsek 45° açıda</div></div><div class="ex-sets"><div class="ex-sets-val">4 × 12</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">2</div><div class="ex-info"><div class="ex-name">Cable Row (seated)</div><div class="ex-note">Kürek kemiklerini sıkıştır, dirsek vücuda yakın, gövde sabit</div></div><div class="ex-sets"><div class="ex-sets-val">4 × 12</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">3</div><div class="ex-info"><div class="ex-name">Dumbbell Shoulder Press</div><div class="ex-note">Hafif ağırlık, kontrollü tempo, boyun gerginliği olmamalı</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 12</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">4</div><div class="ex-info"><div class="ex-name">Lat Pulldown</div><div class="ex-note">Geniş sırt kası gelişimi için, geriye fazla yaslanma</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 12</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">5</div><div class="ex-info"><div class="ex-name">Lateral Raise (dumbbell)</div><div class="ex-note">Omuz genişliği için — çok hafif ağırlık, dirsek hafif kırık</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 15</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">6</div><div class="ex-info"><div class="ex-name">Bicep Curl + Tricep Pushdown (süperset)</div><div class="ex-note">Kısa dinlenme aralığı — kol şekillendirme finişörü</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 12</div><div class="ex-sets-lbl">tekrar</div></div></div>
+    </div>
+    <div class="info-bar">❄️ Soğuma: 5 dk germe — göğüs, sırt, omuz açıcı hareketler</div>
+  </div>
+
+  <!-- GÜN 4 -->
+  <div id="d4" class="detail-section">
+    <div class="day-header">
+      <div class="day-header-left">
+        <div class="day-number">Gün 4 · Perşembe</div>
+        <div class="day-title">Bacak & Hamstring</div>
+        <div class="day-desc">Arka uyluk, iç bacak ve kalça odaklı seans. Bacak inceltme için en kritik günlerden biri.</div>
+      </div>
+      <div class="day-stats">
+        <div class="stat-box"><div class="stat-val">6</div><div class="stat-lbl">Hareket</div></div>
+        <div class="stat-box"><div class="stat-val">60</div><div class="stat-lbl">Dakika</div></div>
+      </div>
+    </div>
+    <div class="info-bar">🔥 Isınma: 8 dk yürüyüş bandı hafif eğim + kalça aktivasyon bandı egzersizleri</div>
+    <div class="exercise-list">
+      <div class="ex-row"><div class="ex-num">1</div><div class="ex-info"><div class="ex-name">Romanian Deadlift (RDL)</div><div class="ex-note">Hamstring gerginliği ön planda, sırt düz, diz hafif kırık</div></div><div class="ex-sets"><div class="ex-sets-val">4 × 10</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">2</div><div class="ex-info"><div class="ex-name">Reverse Lunge (dumbbell)</div><div class="ex-note">Bacak inceltme için harika — geriye adım, diz zemine yakın</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 12</div><div class="ex-sets-lbl">her bacak</div></div></div>
+      <div class="ex-row"><div class="ex-num">3</div><div class="ex-info"><div class="ex-name">Leg Curl Makinesi</div><div class="ex-note">Arka uyluk izole — yavaş negatif faz (3 sn indir)</div></div><div class="ex-sets"><div class="ex-sets-val">4 × 12</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">4</div><div class="ex-info"><div class="ex-name">Adductor Makinesi</div><div class="ex-note">İç bacak — kontrollü, geniş açıda başla, sıkıştırarak kapat</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 15</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">5</div><div class="ex-info"><div class="ex-name">Glute Kickback (makine / kablo)</div><div class="ex-note">Kalça sıkıştırma odaklı finişör, gövde sabit kalmalı</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 15</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">6</div><div class="ex-info"><div class="ex-name">Step-Up (bench / kutu)</div><div class="ex-note">Fonksiyonel güç ve denge — dumbbell ile ağırlık eklenebilir</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 10</div><div class="ex-sets-lbl">her bacak</div></div></div>
+    </div>
+    <div class="info-bar">❄️ Soğuma: Hamstring, kalça flexor, iç bacak derin germe — her pozisyon 30 sn</div>
+  </div>
+
+  <!-- GÜN 6 -->
+  <div id="d6" class="detail-section">
+    <div class="day-header">
+      <div class="day-header-left">
+        <div class="day-number">Gün 6 · Cumartesi</div>
+        <div class="day-title">Full Body + Cardio</div>
+        <div class="day-desc">Bileşik hareketlerle tüm vücudu çalıştır, 15 dk HIIT finişörüyle kalori yakımını tavan yap.</div>
+      </div>
+      <div class="day-stats">
+        <div class="stat-box"><div class="stat-val">5</div><div class="stat-lbl">Hareket</div></div>
+        <div class="stat-box"><div class="stat-val">60</div><div class="stat-lbl">Dakika</div></div>
+      </div>
+    </div>
+    <div class="info-bar">🔥 Isınma: 5 dk orta tempolu yürüyüş + dinamik ısınma (kol çevirme, bacak sallamaları)</div>
+    <div class="exercise-list">
+      <div class="ex-row"><div class="ex-num">1</div><div class="ex-info"><div class="ex-name">Goblet Squat to Press (dumbbell)</div><div class="ex-note">Alt + üst vücut bileşik — squat'tan çıkarken press yap</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 12</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">2</div><div class="ex-info"><div class="ex-name">Dumbbell Row (tek kol)</div><div class="ex-note">Sırt ve kol birlikte çalışır, bel nötr, dirsek yukarı</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 12</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">3</div><div class="ex-info"><div class="ex-name">Romanian Deadlift + Shrug (süperset)</div><div class="ex-note">Arka zincir + üst sırt aktivasyonu birlikte</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 10</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">4</div><div class="ex-info"><div class="ex-name">Dumbbell Lateral Lunge</div><div class="ex-note">İç-dış bacak için harika seçim, destek bacak düz</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 10</div><div class="ex-sets-lbl">her taraf</div></div></div>
+      <div class="ex-row"><div class="ex-num">5</div><div class="ex-info"><div class="ex-name">HIIT Finişör</div><div class="ex-note">20 sn tam gaz / 40 sn dinlenme × 10 tur — bisiklet veya koro</div></div><div class="ex-sets"><div class="ex-sets-val">15 dk</div><div class="ex-sets-lbl">süre</div></div></div>
+    </div>
+    <div class="info-bar">❄️ Soğuma: Tam vücut germe, nefes egzersizi — 5 dk</div>
+  </div>
+
+  <!-- GÜN 7 -->
+  <div id="d7" class="detail-section">
+    <div class="day-header">
+      <div class="day-header-left">
+        <div class="day-number">Gün 7 · Pazar</div>
+        <div class="day-title">Core & Cardio</div>
+        <div class="day-desc">Karın ve core stabilizasyonu, ardından orta tempolu uzun kardiyo. Yağ yakımı için en verimli kombinasyon.</div>
+      </div>
+      <div class="day-stats">
+        <div class="stat-box"><div class="stat-val">5</div><div class="stat-lbl">Hareket</div></div>
+        <div class="stat-box"><div class="stat-val">60</div><div class="stat-lbl">Dakika</div></div>
+      </div>
+    </div>
+    <div class="info-bar">🔥 Isınma: 5 dk hafif yürüyüş + kedi-inek, köpek-aşağı pozisyon</div>
+    <div class="exercise-list">
+      <div class="ex-row"><div class="ex-num">1</div><div class="ex-info"><div class="ex-name">Plank (ön)</div><div class="ex-note">Giderek süre artır — başlangıç: 3×30 sn, bel çökmemeli</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 45 sn</div><div class="ex-sets-lbl">süre</div></div></div>
+      <div class="ex-row"><div class="ex-num">2</div><div class="ex-info"><div class="ex-name">Dead Bug</div><div class="ex-note">Bel zemine yapışık, nefes kontrolü — en etkili core hareketi</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 10</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">3</div><div class="ex-info"><div class="ex-name">Side Plank</div><div class="ex-note">Her iki taraf — kalça düşürme, gövde düz bir hat</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 25 sn</div><div class="ex-sets-lbl">her taraf</div></div></div>
+      <div class="ex-row"><div class="ex-num">4</div><div class="ex-info"><div class="ex-name">Bicycle Crunch</div><div class="ex-note">Yavaş ve kontrollü — boyun gerilmemeli, dirsek dize değmeli</div></div><div class="ex-sets"><div class="ex-sets-val">3 × 20</div><div class="ex-sets-lbl">tekrar</div></div></div>
+      <div class="ex-row"><div class="ex-num">5</div><div class="ex-info"><div class="ex-name">Orta Tempo Kardiyo</div><div class="ex-note">Koşu bandı, bisiklet veya eliptik — %60–65 max kalp hızı (~110–120 atım/dk)</div></div><div class="ex-sets"><div class="ex-sets-val">25 dk</div><div class="ex-sets-lbl">süre</div></div></div>
+    </div>
+    <div class="info-bar">❄️ Soğuma: Tam vücut esneme — özellikle bel ve kalça kasları — 5 dk</div>
+  </div>
+
+  <!-- TIPS -->
+  <div class="tips-section">
+    <p class="section-label">Önemli Notlar</p>
+    <div class="tips-grid">
+      <div class="tip-card">
+        <div class="tip-label">Ağırlık seçimi</div>
+        <div class="tip-text">Son 2–3 tekrarda zorlanacak kadar ağır ama form bozulmadan. Başlangıçta hafif başla, 2. haftadan sonra ayarla.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-label">Dinlenme süresi</div>
+        <div class="tip-text">Bileşik hareketler arası 90 sn, izole hareketler arası 60 sn. Metabolizmayı aktif tutar.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-label">Kalp atışı hedefi</div>
+        <div class="tip-text">Kardiyo sırasında %60–70 max kalp hızı — (220 − 36 yaş) formülü: yaklaşık 110–130 atım/dk.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-label">Protein alımı</div>
+        <div class="tip-text">Günde ~100–110 g protein hedefle (vücut ağırlığının ~1.8–2×). Kas koruma ve recomp için kritik.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-label">Progresyon kuralı</div>
+        <div class="tip-text">Her 2 haftada bir ağırlığı %5–10 artır veya 1 tekrar ekle. Vücut alışınca ilerleme durur.</div>
+      </div>
+      <div class="tip-card">
+        <div class="tip-label">Hedef zaman çizelgesi</div>
+        <div class="tip-text">Body recomp yavaş bir süreçtir. 8–12 haftada görünür değişim, 52 kg hedefi için 4–6 ay gerçekçidir.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">
+    <span>Kişiye özel program · Body Recomposition · 4 Gün/Hafta</span>
+    <span>Herhangi bir sağlık sorunu oluşursa doktora danışın</span>
+  </div>
+
+</div>
+
+<script>
+function showDay(id, el) {
+  document.querySelectorAll('.detail-section').forEach(s => s.classList.remove('visible'));
+  document.querySelectorAll('.day-pill').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('visible');
+  el.classList.add('active');
+}
+</script>
+</body>
+</html>
